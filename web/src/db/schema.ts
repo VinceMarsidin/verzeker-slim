@@ -192,3 +192,20 @@ export const reviews = pgTable(
     uniqueIndex('reviews_company_user_unique').on(table.companyId, table.userId),
   ],
 )
+// ---------------------------------------------------------------------------
+// Verzekeringsprofiel (vragenlijst na registratie)
+// NULL betekent "onbekend / niet beantwoord", dat is iets anders dan "nee".
+// ---------------------------------------------------------------------------
+
+export const gebruikerProfielen = pgTable('gebruiker_profielen', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  huidigePolissen: text('huidige_polissen').array(),
+  heeftVoertuig: boolean('heeft_voertuig'),
+  woonsituatie: varchar('woonsituatie', { length: 20 }),
+  reistBuitenland: varchar('reist_buitenland', { length: 20 }),
+  interesses: text('interesses').array(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
