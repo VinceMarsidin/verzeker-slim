@@ -12,19 +12,21 @@ import type { InsuranceType, Region } from '@/lib/types/insurance'
 export const DISCLAIMER =
   'Dit is informatie, geen verzekeringsadvies. Controleer altijd de voorwaarden bij de maatschappij.'
 
-const CATEGORY_LABEL: Record<InsuranceType, string> = {
-  motor: 'motor/auto',
-  reis: 'reis',
-  woon: 'woon',
-  leven: 'leven',
+const CATEGORY_NAAM: Record<InsuranceType, string> = {
+  motor: 'autoverzekeringen',
+  reis: 'reisverzekeringen',
+  woon: 'woonverzekeringen',
+  leven: 'levensverzekeringen',
 }
 
-const CATEGORY_OPTIES = [
-  { label: 'Motor/auto', vraag: 'Ik zoek een motorverzekering' },
-  { label: 'Reis', vraag: 'Ik zoek een reisverzekering' },
-  { label: 'Woon', vraag: 'Ik zoek een woonverzekering' },
-  { label: 'Leven', vraag: 'Ik zoek een levensverzekering' },
+const CATEGORY_OPTIES: { category: InsuranceType; label: string; vraag: string }[] = [
+  { category: 'motor', label: 'Auto/motor', vraag: 'Ik zoek een autoverzekering' },
+  { category: 'reis', label: 'Reis', vraag: 'Ik zoek een reisverzekering' },
+  { category: 'woon', label: 'Woon', vraag: 'Ik zoek een woonverzekering' },
+  { category: 'leven', label: 'Leven', vraag: 'Ik zoek een levensverzekering' },
 ]
+
+const alsOpties = (lijst: typeof CATEGORY_OPTIES) => lijst.map(({ label, vraag }) => ({ label, vraag }))
 
 // ---------------------------------------------------------------------------
 // Stap 1: intentie uit de vraag halen
@@ -124,7 +126,7 @@ Regels:
 
 function fallbackUitleg(quotes: AiQuote[], category: InsuranceType): string {
   const goedkoopste = [...quotes].sort((a, b) => a.monthlyPremium - b.monthlyPremium)[0]
-  return `We vonden ${quotes.length} ${CATEGORY_LABEL[category]}verzekering(en). De laagste maandpremie is ${goedkoopste.currency} ${goedkoopste.monthlyPremium} bij ${goedkoopste.insurer}. Bekijk hieronder de dekking en het eigen risico per maatschappij.`
+  return `We vonden ${quotes.length} ${quotes.length === 1 ? 'optie' : 'opties'} voor ${CATEGORY_NAAM[category]}. De laagste maandpremie is ${goedkoopste.currency} ${goedkoopste.monthlyPremium} bij ${goedkoopste.insurer}. Bekijk hieronder de dekking en het eigen risico per maatschappij.`
 }
 
 async function explain(
@@ -186,7 +188,7 @@ export async function aiZoek(vraag: string): Promise<AiSearchResult> {
       kind: 'vervolgvraag',
       bericht:
         'Voor welk soort verzekering zoek je dekking? Vertel er ook bij wat je wilt verzekeren (bijvoorbeeld een auto, een huis of een reis).',
-      opties: CATEGORY_OPTIES,
+      opties: alsOpties(CATEGORY_OPTIES),
     }
   }
 
@@ -200,8 +202,8 @@ export async function aiZoek(vraag: string): Promise<AiSearchResult> {
     const maatschappijen = (await listCompanies(region)).map((c) => ({ slug: c.slug, name: c.name }))
     return {
       kind: 'geen-resultaat',
-      bericht: `We hebben op dit moment geen ${CATEGORY_LABEL[category]}verzekeringen in onze database voor deze regio. Hieronder zie je welke maatschappijen wel bij ons staan, en je kunt een andere categorie proberen.`,
-      opties: CATEGORY_OPTIES.filter((o) => !o.vraag.includes(CATEGORY_LABEL[category].split('/')[0])),
+      bericht: `We hebben op dit moment geen ${CATEGORY_NAAM[category]} in onze database voor deze regio. Hieronder zie je welke maatschappijen wel bij ons staan, en je kunt een andere categorie proberen.`,
+      opties: alsOpties(CATEGORY_OPTIES.filter((o) => o.category !== category)),
       maatschappijen,
     }
   }

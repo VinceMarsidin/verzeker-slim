@@ -187,6 +187,13 @@ export const reviews = pgTable(
     title: varchar('title', { length: 150 }).notNull(),
     body: text('body').notNull(),
     createdAt: timestamp('created_at').defaultNow(),
+    // Moderatie / spamdetectie. De AI zet een review hooguit op 'gemarkeerd';
+    // alleen een beheerder maakt er 'goedgekeurd' of 'afgewezen' van.
+    moderatieStatus: varchar('moderatie_status', { length: 30 }).notNull().default('niet_gecontroleerd'),
+    spamScore: integer('spam_score'),
+    spamRedenen: text('spam_redenen').array(),
+    analyseBron: varchar('analyse_bron', { length: 20 }),
+    geanalyseerdOp: timestamp('geanalyseerd_op'),
   },
   (table) => [
     uniqueIndex('reviews_company_user_unique').on(table.companyId, table.userId),
@@ -208,4 +215,22 @@ export const gebruikerProfielen = pgTable('gebruiker_profielen', {
   interesses: text('interesses').array(),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})
+
+// Logboek van moderatiebesluiten. Bewust zonder foreign key naar reviews en
+// met een kopie van titel/naam, zodat het logboek blijft bestaan ook als een
+// review later handmatig wordt verwijderd.
+export const reviewModeratieLog = pgTable('review_moderatie_log', {
+  id: serial().primaryKey(),
+  reviewId: integer('review_id').notNull(),
+  reviewTitel: varchar('review_titel', { length: 150 }).notNull(),
+  gebruikerNaam: varchar('gebruiker_naam', { length: 100 }).notNull(),
+  // null = automatische markering door de analyse
+  adminId: varchar('admin_id', { length: 255 }),
+  adminNaam: varchar('admin_naam', { length: 100 }),
+  actie: varchar('actie', { length: 30 }).notNull(),
+  vorigeStatus: varchar('vorige_status', { length: 30 }).notNull(),
+  nieuweStatus: varchar('nieuwe_status', { length: 30 }).notNull(),
+  opmerking: text('opmerking'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
 })

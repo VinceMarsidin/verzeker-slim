@@ -31,6 +31,10 @@ export interface ReviewAdmin {
   title: string
   body: string
   createdAt: Date | null
+  moderatieStatus: string
+  spamScore: number | null
+  spamRedenen: string[] | null
+  analyseBron: string | null
 }
 
 export type SectieId = 'premies' | 'maatschappijen' | 'contact' | 'reviews'

@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Loader2, Sparkles, SendHorizontal } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { QuoteCard } from '@/components/vergelijkingen/quote-card'
+import { AiQuoteCard } from '@/components/home/ai-quote-card'
 import { aiZoekFn } from '@/lib/server/ai-search'
 import { haalSuggestiesFn } from '@/lib/server/suggesties'
 import { authClient } from '@/lib/auth-client'
@@ -87,7 +87,7 @@ export function AiSearch() {
             onChange={(e) => setVraag(e.target.value)}
             maxLength={500}
             rows={2}
-            placeholder="Bijv. ik zoek een autoverzekering"
+            placeholder="Bijv. ik zoek een autoverzekering voor mijn Toyota Passo uit 2018"
             className="min-h-[3.25rem] flex-1 resize-none rounded-md border border-line bg-paper px-4 py-3 text-sm text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-stamp-dark/30"
           />
           <Button
@@ -155,16 +155,9 @@ function ResultView({ result, onKies }: { result: AiSearchResult; onKies: (vraag
               {n}
             </p>
           ))}
-          <div className="space-y-4">
+          <div className="space-y-3">
             {result.quotes.map((q) => (
-              <div key={q.companySlug}>
-                <QuoteCard quote={q} insuranceType={result.category} />
-                {q.missingNeeds.length > 0 && (
-                  <p className="mt-1 px-2 text-xs text-ink-soft">
-                    Niet terug te vinden in de dekking: {q.missingNeeds.join(', ')}
-                  </p>
-                )}
-              </div>
+              <AiQuoteCard key={q.companySlug} quote={q} category={result.category} />
             ))}
           </div>
           {!result.aiUitleg && (

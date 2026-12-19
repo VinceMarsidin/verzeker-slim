@@ -1,10 +1,11 @@
-import { eq, and, avg } from 'drizzle-orm'
+import { eq, and, avg, ne } from 'drizzle-orm'
 import { db } from '@/db'
 import { companies, premiums, reviews } from '@/db/schema'
 import { companies as seedCompanies, getCompanyBySlug, getCompaniesByRegion } from '@/lib/data/companies'
 import { getQuotes, getQuotesForCompany, quoteData } from '@/lib/data/quotes'
 import type { InsuranceType, Quote, Region } from '@/lib/types/insurance'
 import type { ReviewInput } from '@/lib/validators/review.schema'
+import { analyseerReview } from '@/lib/services/review-moderatie'
 
 export interface StoredReview {
   id: number
@@ -73,6 +74,7 @@ async function getGemiddeldeRatings(): Promise<Map<number, number>> {
   const rows = await db
     .select({ companyId: reviews.companyId, avgRating: avg(reviews.rating) })
     .from(reviews)
+    .where(ne(reviews.moderatieStatus, 'afgewezen'))
     .groupBy(reviews.companyId)
 
   return new Map(rows.map((r) => [r.companyId, Number(r.avgRating)]))
@@ -163,7 +165,7 @@ export async function listReviews(companySlug: string): Promise<StoredReview[]> 
   const rows = await db
     .select()
     .from(reviews)
-    .where(eq(reviews.companyId, company.id))
+    .where(and(eq(reviews.companyId, company.id), ne(reviews.moderatieStatus, 'afgewezen')))
     .orderBy(reviews.createdAt)
 
   return rows.map((row) => ({
@@ -265,6 +267,10 @@ export async function createReview(
       body: input.body,
     })
     .returning()
+
+  // Spamcontrole op de achtergrond: de gebruiker wacht er niet op en een fout
+  // hierin mag het plaatsen van de review nooit laten mislukken.
+  void analyseerReview(saved.id).catch((err) => console.error('[review-analyse]', err))
 
   return { id: saved.id }
 }
