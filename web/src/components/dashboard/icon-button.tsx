@@ -4,13 +4,18 @@ export function IconButton({
   onClick,
   variant,
   children,
+  title,
 }: {
   onClick: () => void
   variant: 'default' | 'danger'
   children: ReactNode
+  title?: string
 }) {
   return (
     <button
+      type="button"
+      title={title}
+      aria-label={title}
       onClick={onClick}
       className={`flex h-8 w-8 items-center justify-center rounded-lg border border-line transition-colors ${
         variant === 'danger'

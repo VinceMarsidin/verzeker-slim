@@ -12,6 +12,8 @@ import { changePasswordSchema, type ChangePasswordInput } from '@/lib/validators
 import { changeEmailSchema, type ChangeEmailInput } from '@/lib/validators/email.schema'
 import { uploadAvatar } from '@/lib/server/avatar'
 import { haalMijnReviews } from '@/lib/server/mijn-reviews'
+import { haalMijnProfiel } from '@/lib/server/profiel'
+import { Vragenlijst } from '@/components/profiel/vragenlijst'
 
 export const Route = createFileRoute('/account/')({
   component: ProfilePage,
@@ -109,6 +111,28 @@ function MijnReviewsSectie() {
         )}
       </div>
     </section>
+  )
+}
+
+function VerzekeringsprofielSectie() {
+  const { data, isPending } = useQuery({ queryKey: ['mijn-profiel'], queryFn: () => haalMijnProfiel() })
+  const [opgeslagen, setOpgeslagen] = useState(false)
+
+  return (
+    <CollapsibleSection
+      title="Mijn verzekeringsprofiel"
+      description="Je antwoorden bepalen de suggesties op de homepage."
+    >
+      {isPending ? (
+        <p className="text-sm text-ink-soft">Laden...</p>
+      ) : (
+        <Vragenlijst
+          initieel={data ?? null}
+          onKlaar={() => setOpgeslagen(true)}
+        />
+      )}
+      {opgeslagen && <p className="mt-3 text-sm text-green-700">Opgeslagen. Je suggesties zijn bijgewerkt.</p>}
+    </CollapsibleSection>
   )
 }
 
@@ -210,6 +234,8 @@ function ProfilePage() {
               email={session.user.email}
               image={session.user.image ?? null}
             />
+
+            <VerzekeringsprofielSectie />
 
             <MijnReviewsSectie />
 
