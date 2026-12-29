@@ -1,9 +1,15 @@
+import logging
 import os
 
 import psycopg
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from google import genai
+from pydantic import BaseModel, Field
+
+load_dotenv()  # leest ai-bot/.env
+MODEL = "gemini-3.8-flash"
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/verzekerslim"
@@ -29,7 +35,7 @@ REGIOS = ["suriname", "guyana", "aruba", "curacao", "bonaire", "trinidad", "jama
 
 
 class Vraag(BaseModel):
-    bericht: str
+    bericht: str = Field(min_length=1, max_length=500)
 
 
 @app.get("/")
@@ -37,8 +43,43 @@ def status():
     return {"status": "De AI-bot draait"}
 
 
+def premie_overzicht():
+    with psycopg.connect(DATABASE_URL) as conn:
+        rijen = conn.execute(
+            """
+            select c.name, c.region::text, p.insurance_type::text, p.monthly_premium, p.currency
+            from premiums p join companies c on c.id = p.company_id
+            order by c.region, p.insurance_type, p.monthly_premium
+            """
+        ).fetchall()
+    return "\n".join(f"{n} | {r} | {s} | {v} {p:.2f} per maand" for n, r, s, p, v in rijen)
+
+
 @app.post("/chat")
 def chat(vraag: Vraag):
+    if os.getenv("GEMINI_API_KEY"):
+        try:
+            client = genai.Client()
+            antwoord = client.models.generate_content(
+                model=MODEL,
+                contents=vraag.bericht,
+                config={
+                    "system_instruction": (
+                        "Je bent de assistent van VerzekerSlim. Antwoord kort in het Nederlands, "
+                        "als platte tekst. Gebruik voor premies en bedrijven alleen deze gegevens. "
+                        "Staat iets er niet in, zeg dat dan. Zonder genoemd land bedoelt de klant "
+                        "Suriname.\n\n" + premie_overzicht()
+                    )
+                },
+            ).text
+            if antwoord:
+                return {"antwoord": antwoord}
+        except Exception:
+            logging.exception("Gemini gaf een fout, ik gebruik de trefwoorden")
+    return zoek_op_trefwoord(vraag)
+
+
+def zoek_op_trefwoord(vraag: Vraag):
     tekst = vraag.bericht.lower().replace("ç", "c")
     soort = next((t for t, woorden in TYPES.items() if any(w in tekst for w in woorden)), None)
     if soort is None:
