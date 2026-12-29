@@ -10,6 +10,7 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import { Navbar } from '@/components/layout/navbar'
 import { Footer } from '@/components/layout/footer'
+import { AiZoekbalk } from '@/components/ai/ai-zoekbalk'
 import { seo, SITE_URL, SITE_NAME } from '@/lib/seo'
 
 
@@ -97,6 +98,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
       <body>
         <Navbar />
+        <AiZoekbalk />
 
         {children}
 
