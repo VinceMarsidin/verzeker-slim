@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { authClient } from '@/lib/auth-client'
 import { bewaarMijnVerzekeringen, haalMijnVerzekeringen } from '@/lib/server/mijn-verzekeringen'
+import { vraagPremieAan } from '@/lib/server/premie-aanvragen'
 
 const BOT_URL = 'http://localhost:8000'
 const SOORTEN = ['motor', 'reis', 'woon', 'leven']
@@ -16,6 +17,33 @@ export function AiZoekbalk() {
   const { data: session } = authClient.useSession()
   const userId = session?.user.id
   const [melding, setMelding] = useState('')
+  const [premies, setPremies] = useState<{ id: number; tekst: string }[]>([])
+  const [aanvraagStatus, setAanvraagStatus] = useState('')
+
+  // Bij advies zoeken we premies voor de eerste verzekering die ontbreekt
+  async function laadPremies() {
+    const tekst = open ? ['leven', 'woon', 'motor', 'reis'].find((s) => !gekozen.includes(s)) : vraag
+    if (!tekst) return
+    try {
+      const res = await fetch(`${BOT_URL}/premies`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bericht: tekst }),
+      })
+      if (res.ok) setPremies(await res.json())
+    } catch {
+      // Geen knoppen als de bot niet bereikbaar is
+    }
+  }
+
+  async function aanvragen(id: number) {
+    try {
+      await vraagPremieAan({ data: id })
+      setAanvraagStatus('Aangevraagd. Je ziet hem op je profiel.')
+    } catch {
+      setAanvraagStatus('Aanvragen is mislukt.')
+    }
+  }
 
   // Opgeslagen vinkjes ophalen als het paneel opengaat
   useEffect(() => {
@@ -46,6 +74,9 @@ export function AiZoekbalk() {
     // Vinkjes open = advies vragen, anders een gewone vraag
     if (!open && !vraag.trim()) return
     setBezig(true)
+    setPremies([])
+    setAanvraagStatus('')
+    void laadPremies()
     try {
       const res = await fetch(`${BOT_URL}/${open ? 'aanbeveling' : 'chat'}`, {
         method: 'POST',
@@ -82,6 +113,8 @@ export function AiZoekbalk() {
           onClick={() => {
             setOpen(!open)
             setAntwoord('')
+            setPremies([])
+            setAanvraagStatus('')
           }}
         >
           {open ? '×' : '+'}
@@ -111,6 +144,22 @@ export function AiZoekbalk() {
           {antwoord}
         </p>
       )}
+      {premies.length > 0 && (
+        <ul className="mt-3 space-y-2 text-sm text-ink">
+          {premies.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-3 rounded-[4px] border border-line bg-white p-3">
+              <span>{p.tekst}</span>
+              {userId && (
+                <Button type="button" size="sm" onClick={() => aanvragen(p.id)} className="bg-stamp-dark hover:bg-stamp-dark/90">
+                  Aanvragen
+                </Button>
+              )}
+            </li>
+          ))}
+          {!userId && <li className="text-ink-soft">Log in om een premie aan te vragen.</li>}
+        </ul>
+      )}
+      {aanvraagStatus && <p className="mt-2 text-sm text-ink-soft">{aanvraagStatus}</p>}
     </div>
   )
 }

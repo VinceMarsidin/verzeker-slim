@@ -139,3 +139,28 @@ def aanbeveling(profiel: Profiel):
         except Exception:
             logging.exception("Gemini gaf een fout, advies zonder uitleg")
     return {"antwoord": advies}
+
+
+@app.post("/premies")
+def premie_keuzes(vraag: Vraag):
+    # Premies met hun id, zodat de klant ze vanuit de zoekbalk kan aanvragen
+    tekst = vraag.bericht.lower().replace("ç", "c")
+    soort = next((t for t, woorden in TYPES.items() if any(w in tekst for w in woorden)), None)
+    if soort is None:
+        return []
+    regio = next((r for r in REGIOS if r in tekst), "suriname")
+    with psycopg.connect(DATABASE_URL) as conn:
+        rijen = conn.execute(
+            """
+            select p.id, c.name, p.monthly_premium, p.currency
+            from premiums p join companies c on c.id = p.company_id
+            where p.insurance_type::text = %s and c.region::text = %s
+            order by p.monthly_premium
+            limit 3
+            """,
+            (soort, regio),
+        ).fetchall()
+    return [
+        {"id": i, "tekst": f"{soort}verzekering bij {naam}: {valuta} {premie:.2f} per maand"}
+        for i, naam, premie, valuta in rijen
+    ]
