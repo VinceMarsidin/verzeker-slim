@@ -192,3 +192,11 @@ export const reviews = pgTable(
     uniqueIndex('reviews_company_user_unique').on(table.companyId, table.userId),
   ],
 )
+
+// Welke verzekeringen een klant al heeft (voor de aanbevelingen)
+export const klantVerzekeringen = pgTable('klant_verzekeringen', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  soorten: text('soorten').array().notNull(),
+})

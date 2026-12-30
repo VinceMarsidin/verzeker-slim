@@ -12,6 +12,7 @@ import { changePasswordSchema, type ChangePasswordInput } from '@/lib/validators
 import { changeEmailSchema, type ChangeEmailInput } from '@/lib/validators/email.schema'
 import { uploadAvatar } from '@/lib/server/avatar'
 import { haalMijnReviews } from '@/lib/server/mijn-reviews'
+import { MijnVerzekeringen } from '@/components/account/mijn-verzekeringen'
 
 export const Route = createFileRoute('/account/')({
   component: ProfilePage,
@@ -210,6 +211,8 @@ function ProfilePage() {
               email={session.user.email}
               image={session.user.image ?? null}
             />
+
+            <MijnVerzekeringen />
 
             <MijnReviewsSectie />
 
