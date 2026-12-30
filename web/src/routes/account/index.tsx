@@ -13,6 +13,7 @@ import { changeEmailSchema, type ChangeEmailInput } from '@/lib/validators/email
 import { uploadAvatar } from '@/lib/server/avatar'
 import { haalMijnReviews } from '@/lib/server/mijn-reviews'
 import { MijnVerzekeringen } from '@/components/account/mijn-verzekeringen'
+import { MijnAanvragen } from '@/components/account/mijn-aanvragen'
 
 export const Route = createFileRoute('/account/')({
   component: ProfilePage,
@@ -213,6 +214,8 @@ function ProfilePage() {
             />
 
             <MijnVerzekeringen />
+
+            <MijnAanvragen />
 
             <MijnReviewsSectie />
 

@@ -200,3 +200,19 @@ export const klantVerzekeringen = pgTable('klant_verzekeringen', {
     .references(() => user.id, { onDelete: 'cascade' }),
   soorten: text('soorten').array().notNull(),
 })
+
+// Premies die een klant heeft aangevraagd
+export const premieAanvragen = pgTable(
+  'premie_aanvragen',
+  {
+    id: serial().primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    premiumId: integer('premium_id')
+      .notNull()
+      .references(() => premiums.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at').notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('premie_aanvragen_uniek').on(t.userId, t.premiumId)],
+)
