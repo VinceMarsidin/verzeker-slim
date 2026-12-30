@@ -33,4 +33,6 @@ export interface ReviewAdmin {
   createdAt: Date | null
 }
 
-export type SectieId = 'premies' | 'maatschappijen' | 'contact' | 'reviews'
+export type SectieId =
+  | 'aanbevelingen'
+  | 'premies' | 'maatschappijen' | 'contact' | 'reviews'
