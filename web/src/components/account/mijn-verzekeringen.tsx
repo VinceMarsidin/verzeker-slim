@@ -15,6 +15,8 @@ export function MijnVerzekeringen() {
   const [gekozen, setGekozen] = useState<Soort[]>([])
   const [geladen, setGeladen] = useState(false)
   const [melding, setMelding] = useState('')
+  const [advies, setAdvies] = useState('')
+  const [bezig, setBezig] = useState(false)
 
   useEffect(() => {
     haalMijnVerzekeringen()
@@ -27,6 +29,7 @@ export function MijnVerzekeringen() {
 
   function wissel(soort: Soort) {
     setMelding('')
+    setAdvies('')
     setGekozen((oud) => (oud.includes(soort) ? oud.filter((s) => s !== soort) : [...oud, soort]))
   }
 
@@ -36,6 +39,24 @@ export function MijnVerzekeringen() {
       setMelding('Opgeslagen.')
     } catch {
       setMelding('Opslaan is mislukt.')
+    }
+  }
+
+  async function vraagAdvies() {
+    setBezig(true)
+    try {
+      const res = await fetch('http://localhost:8000/aanbeveling', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ soorten: gekozen }),
+      })
+      if (!res.ok) throw new Error()
+      const data = (await res.json()) as { antwoord: string }
+      setAdvies(data.antwoord)
+    } catch {
+      setAdvies('De AI-bot is niet bereikbaar. Draait het Python-programma?')
+    } finally {
+      setBezig(false)
     }
   }
 
@@ -54,6 +75,10 @@ export function MijnVerzekeringen() {
       <Button type="button" onClick={bewaar} disabled={!geladen} className="mt-4 bg-stamp-dark hover:bg-stamp-dark/90">
         Opslaan
       </Button>
+      <Button type="button" variant="outline" onClick={vraagAdvies} disabled={!geladen || bezig} className="ml-2 mt-4">
+        {bezig ? 'Bezig...' : 'Geef mij advies'}
+      </Button>
+      {advies && <p className="mt-3 whitespace-pre-line text-sm text-ink">{advies}</p>}
       {melding && <p className="mt-2 text-sm text-ink-soft">{melding}</p>}
     </section>
   )

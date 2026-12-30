@@ -1,22 +1,30 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 
-const BOT_URL = 'http://localhost:8000/chat'
+const BOT_URL = 'http://localhost:8000'
+const SOORTEN = ['motor', 'reis', 'woon', 'leven']
 
 export function AiZoekbalk() {
   const [vraag, setVraag] = useState('')
   const [antwoord, setAntwoord] = useState('')
   const [bezig, setBezig] = useState(false)
+  const [open, setOpen] = useState(false) // staan de vinkjes open?
+  const [gekozen, setGekozen] = useState<string[]>([])
+
+  function wissel(soort: string) {
+    setGekozen((oud) => (oud.includes(soort) ? oud.filter((s) => s !== soort) : [...oud, soort]))
+  }
 
   async function zoek(e: React.FormEvent) {
     e.preventDefault()
-    if (!vraag.trim()) return
+    // Vinkjes open = advies vragen, anders een gewone vraag
+    if (!open && !vraag.trim()) return
     setBezig(true)
     try {
-      const res = await fetch(BOT_URL, {
+      const res = await fetch(`${BOT_URL}/${open ? 'aanbeveling' : 'chat'}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bericht: vraag }),
+        body: JSON.stringify(open ? { soorten: gekozen } : { bericht: vraag }),
       })
       if (!res.ok) throw new Error()
       const data = (await res.json()) as { antwoord: string }
@@ -38,9 +46,32 @@ export function AiZoekbalk() {
           className="flex-1 rounded-[4px] border border-line bg-white px-4 py-2 text-sm text-ink"
         />
         <Button type="submit" disabled={bezig} className="bg-stamp-dark hover:bg-stamp-dark/90">
-          {bezig ? 'Zoeken...' : 'Vraag'}
+          {bezig ? 'Zoeken...' : 'Search'}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          aria-label="Mijn verzekeringen aanvinken"
+          aria-expanded={open}
+          onClick={() => {
+            setOpen(!open)
+            setAntwoord('')
+          }}
+        >
+          {open ? '×' : '+'}
         </Button>
       </form>
+      {open && (
+        <fieldset className="mt-3 flex flex-wrap gap-4 rounded-[4px] border border-line bg-white p-4 text-sm text-ink">
+          <legend className="px-1">Welke verzekeringen heb je al? Klik daarna op Search.</legend>
+          {SOORTEN.map((soort) => (
+            <label key={soort} className="flex items-center gap-2 capitalize">
+              <input type="checkbox" checked={gekozen.includes(soort)} onChange={() => wissel(soort)} />
+              {soort}
+            </label>
+          ))}
+        </fieldset>
+      )}
       {antwoord && (
         <p className="mt-3 whitespace-pre-line rounded-[4px] border border-line bg-white p-4 text-sm text-ink">
           {antwoord}

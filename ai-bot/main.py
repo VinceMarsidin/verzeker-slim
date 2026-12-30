@@ -105,3 +105,37 @@ def zoek_op_trefwoord(vraag: Vraag):
     regels = [f"{naam}: {valuta} {premie:.2f} per maand" for naam, premie, valuta in rijen]
     kop = f"Goedkoopste {soort}verzekeringen in {regio.title()}:"
     return {"antwoord": "\n".join([kop, *regels])}
+
+
+# Volgorde van belang: wat ontbreekt en staat het hoogst, raden we aan
+VOLGORDE = ["leven", "woon", "motor", "reis"]
+
+
+class Profiel(BaseModel):
+    soorten: list[str] = Field(max_length=4)  # wat de klant al heeft, geen persoonsgegevens
+
+
+@app.post("/aanbeveling")
+def aanbeveling(profiel: Profiel):
+    ontbreekt = [s for s in VOLGORDE if s not in profiel.soorten]
+    if not ontbreekt:
+        return {"antwoord": "Je hebt alle vier de verzekeringen al."}
+
+    premies = zoek_op_trefwoord(Vraag(bericht=f"{ontbreekt[0]} suriname"))["antwoord"]
+    advies = f"Advies: je hebt nog geen {ontbreekt[0]}verzekering.\n{premies}"
+
+    if os.getenv("GEMINI_API_KEY"):
+        try:
+            client = genai.Client()
+            uitleg = client.models.generate_content(
+                model=MODEL,
+                contents=(
+                    f"Leg in twee korte zinnen in het Nederlands uit waarom een {ontbreekt[0]}verzekering "
+                    "nuttig kan zijn. Platte tekst, geen bedragen of bedrijfsnamen."
+                ),
+            ).text
+            if uitleg:
+                advies = f"{advies}\n\n{uitleg}"
+        except Exception:
+            logging.exception("Gemini gaf een fout, advies zonder uitleg")
+    return {"antwoord": advies}
