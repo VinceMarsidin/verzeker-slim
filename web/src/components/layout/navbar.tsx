@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Menu, X } from 'lucide-react'
 import { NavbarAuth } from '@/components/layout/navbar-auth'
+import { PreviewBanner } from '@/components/layout/preview-banner'
 
 const navLinkClass =
     'relative py-1 after:absolute after:-bottom-0.5 after:left-0 after:h-[2px] after:w-full after:origin-left after:scale-x-0 after:bg-stamp-dark after:transition-transform after:duration-200 hover:after:scale-x-100'
@@ -11,6 +12,7 @@ export function Navbar() {
 
     return (
         <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur-md">
+            <PreviewBanner />
             <div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-4">
                 <Link to="/" className="font-slab text-lg font-bold text-ink">
                     Verzeker<span className="text-stamp-dark">Slim</span>
