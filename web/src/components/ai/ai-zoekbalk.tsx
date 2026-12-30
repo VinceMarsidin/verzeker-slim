@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { authClient } from '@/lib/auth-client'
+import { bewaarMijnVerzekeringen, haalMijnVerzekeringen } from '@/lib/server/mijn-verzekeringen'
 
 const BOT_URL = 'http://localhost:8000'
 const SOORTEN = ['motor', 'reis', 'woon', 'leven']
@@ -11,7 +13,31 @@ export function AiZoekbalk() {
   const [open, setOpen] = useState(false) // staan de vinkjes open?
   const [gekozen, setGekozen] = useState<string[]>([])
 
+  const { data: session } = authClient.useSession()
+  const userId = session?.user.id
+  const [melding, setMelding] = useState('')
+
+  // Opgeslagen vinkjes ophalen als het paneel opengaat
+  useEffect(() => {
+    setMelding('')
+    setGekozen([])
+    if (!open || !userId) return
+    haalMijnVerzekeringen()
+      .then(setGekozen)
+      .catch(() => setMelding('Laden is mislukt.'))
+  }, [open, userId])
+
+  async function bewaar() {
+    try {
+      await bewaarMijnVerzekeringen({ data: gekozen as ('motor' | 'reis' | 'woon' | 'leven')[] })
+      setMelding('Opgeslagen op je profiel.')
+    } catch {
+      setMelding('Opslaan is mislukt.')
+    }
+  }
+
   function wissel(soort: string) {
+    setMelding('')
     setGekozen((oud) => (oud.includes(soort) ? oud.filter((s) => s !== soort) : [...oud, soort]))
   }
 
@@ -70,6 +96,14 @@ export function AiZoekbalk() {
               {soort}
             </label>
           ))}
+          {userId ? (
+            <Button type="button" variant="outline" size="sm" onClick={bewaar}>
+              Opslaan
+            </Button>
+          ) : (
+            <span className="text-ink-soft">Log in om je keuze op te slaan.</span>
+          )}
+          {melding && <span className="text-ink-soft">{melding}</span>}
         </fieldset>
       )}
       {antwoord && (
