@@ -1,15 +1,18 @@
+import json
 import logging
 import os
+import urllib.request
 
 import psycopg
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from google import genai
 from pydantic import BaseModel, Field
 
 load_dotenv()  # leest ai-bot/.env
-MODEL = "gemini-3.8-flash"
+# Ollama draait lokaal: geen API-sleutel nodig
+OLLAMA_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/verzekerslim"
@@ -55,27 +58,39 @@ def premie_overzicht():
     return "\n".join(f"{n} | {r} | {s} | {v} {p:.2f} per maand" for n, r, s, p, v in rijen)
 
 
+def vraag_llm(vraag: str, instructie: str = "") -> str:
+    body = {
+        "model": MODEL,
+        "stream": False,
+        "messages": [
+            {"role": "system", "content": instructie},
+            {"role": "user", "content": vraag},
+        ],
+        "options": {"temperature": 0.2, "num_ctx": 8192},
+    }
+    verzoek = urllib.request.Request(
+        f"{OLLAMA_URL}/api/chat",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(verzoek, timeout=120) as antwoord:
+        return json.load(antwoord)["message"]["content"].strip()
+
+
 @app.post("/chat")
 def chat(vraag: Vraag):
-    if os.getenv("GEMINI_API_KEY"):
-        try:
-            client = genai.Client()
-            antwoord = client.models.generate_content(
-                model=MODEL,
-                contents=vraag.bericht,
-                config={
-                    "system_instruction": (
-                        "Je bent de assistent van VerzekerSlim. Antwoord kort in het Nederlands, "
-                        "als platte tekst. Gebruik voor premies en bedrijven alleen deze gegevens. "
-                        "Staat iets er niet in, zeg dat dan. Zonder genoemd land bedoelt de klant "
-                        "Suriname.\n\n" + premie_overzicht()
-                    )
-                },
-            ).text
-            if antwoord:
-                return {"antwoord": antwoord}
-        except Exception:
-            logging.exception("Gemini gaf een fout, ik gebruik de trefwoorden")
+    try:
+        antwoord = vraag_llm(
+            vraag.bericht,
+            "Je bent de assistent van VerzekerSlim. Antwoord kort in het Nederlands, "
+            "als platte tekst. Gebruik voor premies en bedrijven alleen deze gegevens. "
+            "Staat iets er niet in, zeg dat dan. Zonder genoemd land bedoelt de klant "
+            "Suriname.\n\n" + premie_overzicht(),
+        )
+        if antwoord:
+            return {"antwoord": antwoord}
+    except Exception:
+        logging.exception("Ollama gaf een fout, ik gebruik de trefwoorden")
     return zoek_op_trefwoord(vraag)
 
 
@@ -124,20 +139,15 @@ def aanbeveling(profiel: Profiel):
     premies = zoek_op_trefwoord(Vraag(bericht=f"{ontbreekt[0]} suriname"))["antwoord"]
     advies = f"Advies: je hebt nog geen {ontbreekt[0]}verzekering.\n{premies}"
 
-    if os.getenv("GEMINI_API_KEY"):
-        try:
-            client = genai.Client()
-            uitleg = client.models.generate_content(
-                model=MODEL,
-                contents=(
-                    f"Leg in twee korte zinnen in het Nederlands uit waarom een {ontbreekt[0]}verzekering "
-                    "nuttig kan zijn. Platte tekst, geen bedragen of bedrijfsnamen."
-                ),
-            ).text
-            if uitleg:
-                advies = f"{advies}\n\n{uitleg}"
-        except Exception:
-            logging.exception("Gemini gaf een fout, advies zonder uitleg")
+    try:
+        uitleg = vraag_llm(
+            f"Leg in twee korte zinnen in het Nederlands uit waarom een {ontbreekt[0]}verzekering "
+            "nuttig kan zijn. Platte tekst, geen bedragen of bedrijfsnamen."
+        )
+        if uitleg:
+            advies = f"{advies}\n\n{uitleg}"
+    except Exception:
+        logging.exception("Ollama gaf een fout, advies zonder uitleg")
     return {"antwoord": advies}
 
 
