@@ -58,6 +58,10 @@ function LoginPage() {
           return
         }
       }
+      if (mode === 'register') {
+        navigate({ to: '/account/onboarding' })
+        return
+      }
       navigate({ to: await getPostLoginPath() })
     } finally {
       setLoading(false)

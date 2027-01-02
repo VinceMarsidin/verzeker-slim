@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardTitle } from '@/components/ui/card'
 import { CompanyLogo } from '@/components/companies/company-logo'
+import { AanvraagKnop } from '@/components/aanvraag/aanvraag-knop'
 import { getCompanyBySlug } from '@/lib/data/companies'
 import type { InsuranceType, Quote } from '@/lib/types/insurance'
 
@@ -91,7 +92,19 @@ export function QuoteCard({ quote, insuranceType }: QuoteCardProps) {
               <MessageSquare className="h-4 w-4" /> Reviews
             </Link>
           </Button>
-          <Button asChild size="lg" className="bg-stamp-dark hover:bg-stamp-dark/90">
+          <AanvraagKnop
+            pakket={{
+              premiumId: quote.premiumId,
+              insurer: quote.insurer,
+              monthlyPremium: quote.monthlyPremium,
+              currency: quote.currency,
+              deductible: quote.deductible,
+              coverage: quote.coverage,
+            }}
+            insuranceType={insuranceType ?? quote.insuranceType}
+            size="lg"
+          />
+          <Button asChild variant="outline" size="lg">
             <Link
               to="/maatschappijen/$slug"
               params={{ slug: quote.companySlug }}

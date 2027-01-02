@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/accordion'
 import { HeroSlideshow } from '@/components/home/hero-slideshow'
 import { PremieLedger } from '@/components/home/premie-ledger'
+import { AiSearch } from '@/components/home/ai-search'
 import { getCompaniesFn } from '@/lib/server/insurance'
 import { seo, seoLinks } from '@/lib/seo'
 
@@ -133,6 +134,8 @@ function HomePage() {
             </Button>
           </div>
         </div>
+
+        <AiSearch />
 
         <div className="mx-auto mt-10 flex max-w-5xl flex-wrap justify-center gap-x-8 gap-y-4">
           {categorieen.map(({ icon: Icon, naam, slug }) => (
