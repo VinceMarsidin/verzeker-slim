@@ -234,3 +234,33 @@ export const reviewModeratieLog = pgTable('review_moderatie_log', {
   opmerking: text('opmerking'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
+
+// ---------------------------------------------------------------------------
+// Verzekeringsaanvragen (Feature 6)
+// Een aanvraag hoort altijd bij een ingelogde gebruiker. Prijs, maatschappij en
+// dekking worden als kopie vastgelegd, zodat de aanvraag klopt ook als de
+// premie of het pakket later verandert.
+// ---------------------------------------------------------------------------
+
+export const verzekeringAanvragen = pgTable('verzekering_aanvragen', {
+  id: serial().primaryKey(),
+  referentie: varchar('referentie', { length: 20 }).notNull().unique(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  companyId: integer('company_id').references(() => companies.id, { onDelete: 'set null' }),
+  premiumId: integer('premium_id').references(() => premiums.id, { onDelete: 'set null' }),
+  companyNaam: varchar('company_naam', { length: 200 }).notNull(),
+  insuranceType: varchar('insurance_type', { length: 20 }).notNull(),
+  maandPremie: real('maand_premie').notNull(),
+  valuta: varchar('valuta', { length: 10 }).notNull(),
+  eigenRisico: real('eigen_risico').notNull(),
+  gekozenDekking: text('gekozen_dekking').array().notNull(),
+  naam: varchar('naam', { length: 100 }).notNull(),
+  email: varchar('email', { length: 150 }).notNull(),
+  telefoon: varchar('telefoon', { length: 30 }),
+  opmerking: text('opmerking'),
+  status: varchar('status', { length: 20 }).notNull().default('ingediend'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+})

@@ -37,4 +37,4 @@ export interface ReviewAdmin {
   analyseBron: string | null
 }
 
-export type SectieId = 'premies' | 'maatschappijen' | 'contact' | 'reviews'
+export type SectieId = 'premies' | 'maatschappijen' | 'contact' | 'reviews' | 'aanvragen'

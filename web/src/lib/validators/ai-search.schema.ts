@@ -24,6 +24,7 @@ export const aiExtractionSchema = z.object({
 export type AiExtraction = z.infer<typeof aiExtractionSchema>
 
 export interface AiQuote {
+  premiumId?: number
   companySlug: string
   insurer: string
   logoInitial: string

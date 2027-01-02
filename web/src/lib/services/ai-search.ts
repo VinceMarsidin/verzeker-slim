@@ -95,6 +95,7 @@ function annotate(
       const matchedNeeds = wanted.filter((n) => dekking.some((c) => c.includes(n)))
       const missingNeeds = wanted.filter((n) => !matchedNeeds.includes(n))
       return {
+        premiumId: q.premiumId,
         companySlug: q.companySlug,
         insurer: q.insurer,
         logoInitial: q.logoInitial,

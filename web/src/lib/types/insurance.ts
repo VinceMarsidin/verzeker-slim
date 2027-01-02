@@ -36,6 +36,8 @@ export interface Company {
 }
 
 export interface Quote {
+  /** ID van het pakket in de premiums-tabel (ontbreekt bij demo-data zonder database). */
+  premiumId?: number
   companySlug: string
   insurer: string
   logoInitial: string

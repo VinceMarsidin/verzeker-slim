@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { CompanyLogo } from '@/components/companies/company-logo'
+import { AanvraagKnop } from '@/components/aanvraag/aanvraag-knop'
 import { getCompanyBySlug } from '@/lib/data/companies'
 import type { InsuranceType } from '@/lib/types/insurance'
 import type { AiQuote } from '@/lib/validators/ai-search.schema'
@@ -71,7 +72,18 @@ export function AiQuoteCard({ quote, category }: { quote: AiQuote; category: Ins
       )}
 
       <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
-        <Button asChild size="sm" className="bg-stamp-dark hover:bg-stamp-dark/90">
+        <AanvraagKnop
+          pakket={{
+            premiumId: quote.premiumId,
+            insurer: quote.insurer,
+            monthlyPremium: quote.monthlyPremium,
+            currency: quote.currency,
+            deductible: quote.deductible,
+            coverage: quote.coverage,
+          }}
+          insuranceType={category}
+        />
+        <Button asChild variant="outline" size="sm">
           <Link
             to="/maatschappijen/$slug"
             params={{ slug: quote.companySlug }}

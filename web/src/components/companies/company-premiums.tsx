@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { insuranceTypes, type InsuranceType, type Quote } from '@/lib/types/insurance'
 import { CompanyLogo } from '@/components/companies/company-logo'
+import { AanvraagKnop } from '@/components/aanvraag/aanvraag-knop'
 
 interface CompanyPremiumsProps {
   premiums: Quote[]
@@ -69,6 +70,19 @@ export function CompanyPremiums({ premiums, highlightType }: CompanyPremiumsProp
                   {premium.currency} {premium.monthlyPremium}
                   <span className="ml-1 text-sm font-medium text-ink-soft">/mnd</span>
                 </p>
+                <div className="mt-3 flex md:justify-end">
+                  <AanvraagKnop
+                    pakket={{
+                      premiumId: premium.premiumId,
+                      insurer: premium.insurer,
+                      monthlyPremium: premium.monthlyPremium,
+                      currency: premium.currency,
+                      deductible: premium.deductible,
+                      coverage: premium.coverage,
+                    }}
+                    insuranceType={premium.insuranceType}
+                  />
+                </div>
               </div>
             </div>
           </Card>

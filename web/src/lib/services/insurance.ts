@@ -87,6 +87,7 @@ export async function fetchQuotes(region: Region, type: InsuranceType): Promise<
 
   const rows = await db
     .select({
+      premiumId: premiums.id,
       companyId: companies.id,
       slug: companies.slug,
       name: companies.name,
@@ -109,6 +110,7 @@ export async function fetchQuotes(region: Region, type: InsuranceType): Promise<
   const gemiddeldeRatings = await getGemiddeldeRatings()
 
   return rows.map((row) => ({
+    premiumId: row.premiumId,
     companySlug: row.slug,
     insurer: row.name,
     logoInitial: row.logoInitial,
@@ -141,6 +143,7 @@ export async function fetchCompanyPremiums(slug: string): Promise<Quote[]> {
   }
 
   return rows.map((row) => ({
+    premiumId: row.id,
     companySlug: slug,
     insurer: company.name,
     logoInitial: company.logoInitial,
