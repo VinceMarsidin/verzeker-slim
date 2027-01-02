@@ -84,3 +84,5 @@ pnpm create-admin "Naam" email@voorbeeld.com wachtwoord123
 ```
 
 Zie [`web/README.md`](./web/README.md) en [`docs/README.md`](./docs/README.md) voor meer details per project.
+
+<!-- Test -->
