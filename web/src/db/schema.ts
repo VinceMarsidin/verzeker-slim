@@ -265,7 +265,8 @@ export const verzekeringAanvragen = pgTable('verzekering_aanvragen', {
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 })
 
-// Welke verzekeringen een klant al heeft (voor de aanbevelingen)
+// VEROUDERD: niet meer gebruikt. Wat een klant al heeft staat nu in gebruiker_profielen.
+// De tabel blijft staan zodat `db:push` niets hoeft te verwijderen.
 export const klantVerzekeringen = pgTable('klant_verzekeringen', {
   userId: text('user_id')
     .primaryKey()
@@ -273,7 +274,8 @@ export const klantVerzekeringen = pgTable('klant_verzekeringen', {
   soorten: text('soorten').array().notNull(),
 })
 
-// Premies die een klant heeft aangevraagd
+// VEROUDERD: niet meer gebruikt. Aanvragen staan nu in verzekering_aanvragen.
+// De tabel blijft staan zodat `db:push` niets hoeft te verwijderen.
 export const premieAanvragen = pgTable(
   'premie_aanvragen',
   {

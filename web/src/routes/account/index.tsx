@@ -14,8 +14,8 @@ import { uploadAvatar } from '@/lib/server/avatar'
 import { haalMijnReviews } from '@/lib/server/mijn-reviews'
 import { haalMijnProfiel } from '@/lib/server/profiel'
 import { Vragenlijst } from '@/components/profiel/vragenlijst'
-import { MijnVerzekeringen } from '@/components/account/mijn-verzekeringen'
 import { MijnAanvragen } from '@/components/account/mijn-aanvragen'
+import { AanbevelingenKaart } from '@/components/account/aanbevelingen-kaart'
 
 export const Route = createFileRoute('/account/')({
   component: ProfilePage,
@@ -238,7 +238,8 @@ function ProfilePage() {
             />
 
             <VerzekeringsprofielSectie />
-            <MijnVerzekeringen />
+
+            <AanbevelingenKaart />
 
             <MijnAanvragen />
 
