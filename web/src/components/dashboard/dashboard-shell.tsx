@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Banknote, Building2, FileText, Mail, Star } from 'lucide-react'
+import { Banknote, Building2, FileText, Lightbulb, Mail, Star } from 'lucide-react'
 
 import type { SectieId } from '#/lib/types'
 
@@ -8,6 +8,7 @@ import { PremiesSectie } from './premies-sectie'
 import { ContactSectie } from './contact-sectie'
 import { ReviewsSectie } from './reviews-sectie'
 import { AanvragenSectie } from './aanvragen-sectie'
+import { AanbevelingenSectie } from './aanbevelingen-sectie'
 
 const secties: {
   id: SectieId
@@ -38,6 +39,11 @@ const secties: {
       id: 'contact',
       label: 'Contact',
       icon: Mail,
+    },
+    {
+      id: 'aanbevelingen',
+      label: 'Aanbevelingen',
+      icon: Lightbulb,
     },
   ]
 
@@ -81,6 +87,8 @@ export function DashboardShell() {
       {actieveSectie === 'aanvragen' && <AanvragenSectie />}
 
       {actieveSectie === 'contact' && <ContactSectie />}
+
+      {actieveSectie === 'aanbevelingen' && <AanbevelingenSectie />}
     </main>
   )
 }

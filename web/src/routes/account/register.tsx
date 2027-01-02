@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { haalPremieKeuzes, vraagPremieAan } from '@/lib/server/premie-aanvragen'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -16,6 +18,8 @@ function RegisterPage() {
   const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm] = useState(false)
+  const [premiumId, setPremiumId] = useState('')
+  const keuzes = useQuery({ queryKey: ['premie-keuzes'], queryFn: () => haalPremieKeuzes() })
   const {
     register,
     handleSubmit,
@@ -34,6 +38,16 @@ function RegisterPage() {
     if (result.error) {
       setError('root', { message: 'Registratie mislukt, probeer het opnieuw' })
       return
+    }
+    // Het account bestaat nu en de klant is ingelogd
+    if (premiumId) {
+      try {
+        await vraagPremieAan({ data: Number(premiumId) })
+      } catch {
+        // Registratie is gelukt: de klant kan de premie later op zijn profiel aanvragen
+        await navigate({ to: '/account' })
+        return
+      }
     }
     await navigate({ to: '/account/onboarding' })
   }
@@ -193,6 +207,25 @@ function RegisterPage() {
               {errors.confirmPassword && (
                 <p className="mt-1.5 text-sm text-red-600">{errors.confirmPassword.message}</p>
               )}
+            </div>
+
+            <div>
+              <label htmlFor="premie" className="mb-1.5 block text-sm font-semibold text-ink">
+                Premie aanvragen (niet verplicht)
+              </label>
+              <select
+                id="premie"
+                value={premiumId}
+                onChange={(e) => setPremiumId(e.target.value)}
+                className="w-full rounded-[6px] border border-line bg-paper-raised px-3 py-2.5 text-sm text-ink"
+              >
+                <option value="">Geen premie</option>
+                {keuzes.data?.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.land}: {p.soort}, {p.bedrijf}, {p.valuta} {p.bedrag.toFixed(2)}
+                  </option>
+                ))}
+              </select>
             </div>
 
             {errors.root && (
