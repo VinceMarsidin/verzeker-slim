@@ -18,6 +18,7 @@ import { Route as VergelijkingenRouteImport } from './routes/vergelijkingen'
 import { Route as PublicVergelijkingenRouteImport } from './routes/_public.vergelijkingen'
 import { Route as AccountIndexRouteImport } from './routes/account/index'
 import { Route as AccountLoginRouteImport } from './routes/account/login'
+import { Route as AccountOnboardingRouteImport } from './routes/account/onboarding'
 import { Route as AccountRegisterRouteImport } from './routes/account/register'
 import { Route as AdminBerichtenRouteImport } from './routes/admin/berichten'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
@@ -79,6 +80,11 @@ const AccountIndexRoute = AccountIndexRouteImport.update({
 const AccountLoginRoute = AccountLoginRouteImport.update({
   id: '/account/login',
   path: '/account/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountOnboardingRoute = AccountOnboardingRouteImport.update({
+  id: '/account/onboarding',
+  path: '/account/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountRegisterRoute = AccountRegisterRouteImport.update({
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/premie-calculator': typeof PremieCalculatorRoute
   '/vergelijkingen': typeof PublicVergelijkingenRoute
   '/account/login': typeof AccountLoginRoute
+  '/account/onboarding': typeof AccountOnboardingRoute
   '/account/register': typeof AccountRegisterRoute
   '/admin/berichten': typeof AdminBerichtenRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/premie-calculator': typeof PremieCalculatorRoute
   '/vergelijkingen': typeof PublicVergelijkingenRoute
   '/account/login': typeof AccountLoginRoute
+  '/account/onboarding': typeof AccountOnboardingRoute
   '/account/register': typeof AccountRegisterRoute
   '/admin/berichten': typeof AdminBerichtenRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -234,6 +242,7 @@ export interface FileRoutesById {
   '/vergelijkingen': typeof VergelijkingenRouteWithChildren
   '/_public/vergelijkingen': typeof PublicVergelijkingenRoute
   '/account/login': typeof AccountLoginRoute
+  '/account/onboarding': typeof AccountOnboardingRoute
   '/account/register': typeof AccountRegisterRoute
   '/admin/berichten': typeof AdminBerichtenRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -263,6 +272,7 @@ export interface FileRouteTypes {
     | '/premie-calculator'
     | '/vergelijkingen'
     | '/account/login'
+    | '/account/onboarding'
     | '/account/register'
     | '/admin/berichten'
     | '/admin/dashboard'
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/premie-calculator'
     | '/vergelijkingen'
     | '/account/login'
+    | '/account/onboarding'
     | '/account/register'
     | '/admin/berichten'
     | '/admin/dashboard'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/vergelijkingen'
     | '/_public/vergelijkingen'
     | '/account/login'
+    | '/account/onboarding'
     | '/account/register'
     | '/admin/berichten'
     | '/admin/dashboard'
@@ -347,6 +359,7 @@ export interface RootRouteChildren {
   VergelijkingenRoute: typeof VergelijkingenRouteWithChildren
   PublicVergelijkingenRoute: typeof PublicVergelijkingenRoute
   AccountLoginRoute: typeof AccountLoginRoute
+  AccountOnboardingRoute: typeof AccountOnboardingRoute
   AccountRegisterRoute: typeof AccountRegisterRoute
   AdminBerichtenRoute: typeof AdminBerichtenRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
@@ -429,6 +442,13 @@ declare module '@tanstack/react-router' {
       path: '/account/login'
       fullPath: '/account/login'
       preLoaderRoute: typeof AccountLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/onboarding': {
+      id: '/account/onboarding'
+      path: '/account/onboarding'
+      fullPath: '/account/onboarding'
+      preLoaderRoute: typeof AccountOnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account/register': {
@@ -574,6 +594,7 @@ const rootRouteChildren: RootRouteChildren = {
   VergelijkingenRoute: VergelijkingenRouteWithChildren,
   PublicVergelijkingenRoute: PublicVergelijkingenRoute,
   AccountLoginRoute: AccountLoginRoute,
+  AccountOnboardingRoute: AccountOnboardingRoute,
   AccountRegisterRoute: AccountRegisterRoute,
   AdminBerichtenRoute: AdminBerichtenRoute,
   AdminDashboardRoute: AdminDashboardRoute,
